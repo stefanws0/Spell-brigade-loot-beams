@@ -1,0 +1,9 @@
+{
+  "name": "Loot_Beams",
+  "version_number": "0.1.0",
+  "website_url": "https://github.com/stefanws0/Spell-brigade-loot-beams",
+  "description": "A coloured beam of light above every Health Potion, Magnet and Artifact on the ground, so you never miss one.",
+  "dependencies": [
+    "BepInEx-BepInExPack_IL2CPP-6.0.788"
+  ]
+}

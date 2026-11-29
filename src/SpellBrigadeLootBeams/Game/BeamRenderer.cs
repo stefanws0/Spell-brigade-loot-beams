@@ -1,0 +1,197 @@
+namespace SpellBrigadeLootBeams.Game;
+
+using System;
+using System.Collections.Generic;
+using SpellBrigadeLootBeams.Core;
+using UnityEngine;
+using UObject = UnityEngine.Object;
+
+/// <summary>
+/// Draws one beam per tracked pickup: a tall, soft, white sprite tinted with the pickup's colour, standing on the
+/// item and turned towards the camera every frame. It lives in the world (not on a screen canvas), so walls, trees
+/// and the HUD cover it like any other object. Beams are pooled: beam k is simply the k-th pickup this frame, so
+/// nothing is created or destroyed while playing.
+///
+/// A SpriteRenderer is used on purpose: Unity gives it the render pipeline's default sprite material, so the mod
+/// never has to look a shader up by name (the game's build may have stripped the usual ones).
+/// </summary>
+internal static class BeamRenderer
+{
+    private const int TexWidth = 64;
+    private const int TexHeight = 256;
+
+    /// <summary>The sprite is 1 world unit wide and this many units high before scaling.</summary>
+    private const float SpriteHeight = (float)TexHeight / TexWidth;
+
+    private sealed class Beam
+    {
+        public GameObject Root = null!;
+        public SpriteRenderer Renderer = null!;
+        public bool Active;
+    }
+
+    private static readonly List<Beam> Pool = new();
+    private static readonly Dictionary<PickupKind, (string Text, Color Color)> ColorCache = new();
+    private static GameObject? _root;
+    private static Sprite? _sprite;
+
+    /// <summary>Called every frame by <see cref="LootBeamsRunner"/>, after <see cref="PickupWatcher.Update"/>.</summary>
+    public static void Render(List<TrackedPickup> tracked, float now)
+    {
+        int used = 0;
+        var cam = tracked.Count > 0 ? Camera.main : null;
+        if (cam != null && EnsureReady())
+        {
+            var camPos = cam.transform.position;
+            var player = PickupWatcher.PlayerPosition;
+            float height = ModConfig.Height.Value, width = ModConfig.Width.Value;
+            float opacity = ModConfig.Opacity.Value, fade = ModConfig.FadeDistance.Value;
+            float pulseSpeed = ModConfig.PulseSpeed.Value, pulseAmount = ModConfig.PulseAmount.Value;
+            var scale = new Vector3(width, height / SpriteHeight, 1f);
+
+            for (int i = 0; i < tracked.Count; i++)
+            {
+                var t = tracked[i];
+                try
+                {
+                    if (t.Target == null || !t.Target.gameObject.activeInHierarchy) continue;
+                    var pos = t.Target.position;
+
+                    float distance = float.PositiveInfinity;
+                    if (player.HasValue)
+                    {
+                        var d = pos - player.Value;
+                        d.y = 0f;
+                        distance = d.magnitude;
+                    }
+
+                    var color = ColorOf(t.Kind);
+                    // Offset each beam's pulse by its position so a pile of potions doesn't blink in step.
+                    float phase = (pos.x * 0.37f + pos.z * 0.61f) % 10f;
+                    color.a *= BeamRules.Alpha(opacity, distance, fade, now + phase, pulseSpeed, pulseAmount, now - t.Since);
+                    if (color.a <= 0.003f) continue;
+
+                    var beam = BeamAt(used++);
+                    var tr = beam.Root.transform;
+                    tr.position = pos;
+                    tr.localScale = scale;
+                    // Stand upright and turn only around the vertical axis to face the camera.
+                    var toCam = camPos - pos;
+                    toCam.y = 0f;
+                    if (toCam.sqrMagnitude > 0.0001f) tr.rotation = Quaternion.LookRotation(-toCam.normalized, Vector3.up);
+                    beam.Renderer.color = color;
+
+                    if (!beam.Active)
+                    {
+                        beam.Root.SetActive(true);
+                        beam.Active = true;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    ModLog.ErrorThrottled("beam", ex, now);
+                }
+            }
+        }
+
+        for (int i = used; i < Pool.Count; i++)
+        {
+            var beam = Pool[i];
+            if (!beam.Active) continue;
+            beam.Active = false;
+            if (beam.Root != null) beam.Root.SetActive(false);
+        }
+    }
+
+    private static bool EnsureReady()
+    {
+        if (_root == null)
+        {
+            ModLog.Step("BeamRenderer: creating the beam root");
+            Pool.Clear();
+            _root = new GameObject("SpellBrigadeLootBeams");
+            UObject.DontDestroyOnLoad(_root);
+        }
+
+        if (_sprite == null)
+        {
+            ModLog.Step("BeamRenderer: building the beam sprite");
+            _sprite = BuildSprite();
+            ModLog.Step("BeamRenderer: beam sprite built");
+        }
+
+        return _sprite != null;
+    }
+
+    private static Sprite BuildSprite()
+    {
+        var tex = new Texture2D(TexWidth, TexHeight, TextureFormat.RGBA32, false);
+        tex.name = "SpellBrigadeLootBeams.Beam";
+        tex.wrapMode = TextureWrapMode.Clamp;
+        tex.filterMode = FilterMode.Bilinear;
+        for (int y = 0; y < TexHeight; y++)
+        {
+            for (int x = 0; x < TexWidth; x++)
+            {
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, BeamTexture.AlphaAt(x, y, TexWidth, TexHeight)));
+            }
+        }
+
+        tex.Apply(false, true);
+        tex.hideFlags = HideFlags.DontUnloadUnusedAsset;
+        // Pivot at the bottom centre, so the beam stands on the item. 1 world unit = the texture's width.
+        var sprite = Sprite.Create(tex, new Rect(0f, 0f, TexWidth, TexHeight), new Vector2(0.5f, 0f), TexWidth);
+        sprite.name = tex.name;
+        sprite.hideFlags = HideFlags.DontUnloadUnusedAsset;
+        return sprite;
+    }
+
+    private static Beam BeamAt(int index)
+    {
+        while (Pool.Count <= index)
+        {
+            var go = new GameObject("Beam");
+            go.transform.SetParent(_root!.transform, false);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = _sprite;
+            sr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            sr.receiveShadows = false;
+            if (Pool.Count == 0)
+            {
+                var mat = sr.sharedMaterial;
+                ModLog.Info($"Beams use material '{(mat == null ? "none" : mat.name)}'.");
+            }
+
+            go.SetActive(false);
+            Pool.Add(new Beam { Root = go, Renderer = sr });
+        }
+
+        return Pool[index];
+    }
+
+    /// <summary>The kind's colour from the config, re-read only when the setting's text changes.</summary>
+    private static Color ColorOf(PickupKind kind)
+    {
+        var text = kind switch
+        {
+            PickupKind.Magnet => ModConfig.MagnetColor.Value,
+            PickupKind.Artifact => ModConfig.ArtifactColor.Value,
+            _ => ModConfig.HealthColor.Value,
+        };
+        if (ColorCache.TryGetValue(kind, out var cached) && cached.Text == text) return cached.Color;
+
+        Color color;
+        if (HexColor.TryParse(text, out var r, out var g, out var b, out var a))
+        {
+            color = new Color(r, g, b, a);
+        }
+        else
+        {
+            color = Color.white;
+            ModLog.Warn($"Colors.{kind}: '{text}' is not a colour like #FF3B4E; using white.");
+        }
+
+        ColorCache[kind] = (text, color);
+        return color;
+    }
+}
