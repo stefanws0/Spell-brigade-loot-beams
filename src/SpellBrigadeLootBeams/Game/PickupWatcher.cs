@@ -139,17 +139,18 @@ internal static class PickupWatcher
         foreach (var t in ByPtr.Values) Tracked.Add(t);
     }
 
-    private static bool TryKind(PointerType type, out PickupKind kind)
+    // global:: because UnityEngine has its own PointerType (a UI enum), which wins over the game's inside this namespace.
+    private static bool TryKind(global::PointerType type, out PickupKind kind)
     {
         switch (type)
         {
-            case PointerType.HealthPickup:
+            case global::PointerType.HealthPickup:
                 kind = PickupKind.Health;
                 return true;
-            case PointerType.MagnetPickup:
+            case global::PointerType.MagnetPickup:
                 kind = PickupKind.Magnet;
                 return true;
-            case PointerType.ArtifactPickup:
+            case global::PointerType.ArtifactPickup:
                 kind = PickupKind.Artifact;
                 return true;
             default:

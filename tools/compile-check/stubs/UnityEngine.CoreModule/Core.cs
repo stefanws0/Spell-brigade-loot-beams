@@ -457,3 +457,9 @@ namespace UnityEngine.Rendering
 {
     public enum ShadowCastingMode { Off, On, TwoSided, ShadowsOnly }
 }
+
+namespace UnityEngine
+{
+    /// <summary>Unity's own UI PointerType: shadows the game's global PointerType inside the mod's namespaces.</summary>
+    public enum PointerType { Mouse, Touch, Pen }
+}
