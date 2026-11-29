@@ -16,11 +16,11 @@ public static class BeamTexture
         float u = (x + 0.5f) / width * 2f - 1f;
         float v = (y + 0.5f) / height;
         float across = Math.Abs(u);
-        float core = MathF.Exp(-across * across * 60f);
-        float glow = MathF.Pow(Math.Max(0f, 1f - across), 2.2f) * 0.45f;
+        float core = MathF.Exp(-across * across * 30f);
+        float glow = MathF.Pow(Math.Max(0f, 1f - across), 1.6f) * 0.7f;
         float horizontal = Math.Min(1f, core + glow);
         float bottom = Math.Min(1f, v / 0.06f);
-        float top = MathF.Pow(1f - v, 1.4f);
+        float top = MathF.Pow(1f - v, 0.8f);
         return horizontal * bottom * top;
     }
 }

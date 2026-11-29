@@ -67,6 +67,7 @@ namespace UnityEngine
         public Transform(IntPtr pointer) : base(pointer) { }
         public Vector3 position { get; set; }
         public Quaternion rotation { get; set; }
+        public Vector3 localPosition { get; set; }
         public Vector3 localScale { get; set; }
         public Vector3 lossyScale => default;
         public Vector3 eulerAngles { get; set; }

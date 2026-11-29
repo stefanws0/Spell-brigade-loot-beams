@@ -27,6 +27,9 @@ internal static class BeamRenderer
     {
         public GameObject Root = null!;
         public SpriteRenderer Renderer = null!;
+
+        /// <summary>A narrower copy drawn on top in a near-white tint: the bright centre line of the beam.</summary>
+        public SpriteRenderer Core = null!;
         public bool Active;
     }
 
@@ -47,7 +50,8 @@ internal static class BeamRenderer
             float height = ModConfig.Height.Value, width = ModConfig.Width.Value;
             float opacity = ModConfig.Opacity.Value, fade = ModConfig.FadeDistance.Value;
             float pulseSpeed = ModConfig.PulseSpeed.Value, pulseAmount = ModConfig.PulseAmount.Value;
-            var scale = new Vector3(width, height / SpriteHeight, 1f);
+            float burstSeconds = ModConfig.BurstSeconds.Value, burstScale = ModConfig.BurstScale.Value;
+            float coreWidth = ModConfig.CoreWidth.Value;
 
             for (int i = 0; i < tracked.Count; i++)
             {
@@ -66,20 +70,32 @@ internal static class BeamRenderer
                     }
 
                     var color = ColorOf(t.Kind);
+                    float age = now - t.Since;
+                    float burst = BeamRules.Burst(age, burstSeconds);
                     // Offset each beam's pulse by its position so a pile of potions doesn't blink in step.
                     float phase = (pos.x * 0.37f + pos.z * 0.61f) % 10f;
-                    color.a *= BeamRules.Alpha(opacity, distance, fade, now + phase, pulseSpeed, pulseAmount, now - t.Since);
+                    color.a *= BeamRules.Alpha(opacity, distance, fade, now + phase, pulseSpeed, pulseAmount, age, burst);
                     if (color.a <= 0.003f) continue;
 
                     var beam = BeamAt(used++);
                     var tr = beam.Root.transform;
                     tr.position = pos;
-                    tr.localScale = scale;
+                    float grow = BeamRules.BurstScale(burst, burstScale);
+                    tr.localScale = new Vector3(width * grow, height * grow / SpriteHeight, 1f);
                     // Stand upright and turn only around the vertical axis to face the camera.
                     var toCam = camPos - pos;
                     toCam.y = 0f;
                     if (toCam.sqrMagnitude > 0.0001f) tr.rotation = Quaternion.LookRotation(-toCam.normalized, Vector3.up);
                     beam.Renderer.color = color;
+                    bool core = coreWidth > 0f;
+                    if (beam.Core.enabled != core) beam.Core.enabled = core;
+                    if (core)
+                    {
+                        beam.Core.transform.localScale = new Vector3(coreWidth, 1f, 1f);
+                        var white = Color.Lerp(color, Color.white, BeamRules.CoreWhite(burst));
+                        white.a = color.a;
+                        beam.Core.color = white;
+                    }
 
                     if (!beam.Active)
                     {
@@ -156,6 +172,18 @@ internal static class BeamRenderer
             sr.sprite = _sprite;
             sr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             sr.receiveShadows = false;
+            sr.sortingOrder = 0;
+
+            var coreGo = new GameObject("Core");
+            coreGo.transform.SetParent(go.transform, false);
+            var core = coreGo.AddComponent<SpriteRenderer>();
+            core.sprite = _sprite;
+            core.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            core.receiveShadows = false;
+            // Drawn after the coloured glow, so the white centre line sits on top of it.
+            core.sortingOrder = 1;
+            // A hair in front, so depth sorting can't put the core behind its own glow.
+            coreGo.transform.localPosition = new Vector3(0f, 0f, -0.01f);
             if (Pool.Count == 0)
             {
                 var mat = sr.sharedMaterial;
@@ -163,7 +191,7 @@ internal static class BeamRenderer
             }
 
             go.SetActive(false);
-            Pool.Add(new Beam { Root = go, Renderer = sr });
+            Pool.Add(new Beam { Root = go, Renderer = sr, Core = core });
         }
 
         return Pool[index];

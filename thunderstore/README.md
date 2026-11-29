@@ -9,7 +9,7 @@ Each kind has its own colour:
 - Magnet: blue
 - Artifact: gold
 
-The beam fades away as you walk up to the item, so it never hides what you're grabbing. It's purely visual and only
+When an item drops, its beam flares up big and bright for a moment so you notice it, then settles down. The beam fades away as you walk up to the item, so it never hides what you're grabbing. It's purely visual and only
 on your own screen: other players see beams only if they have the mod too.
 
 ## Settings
@@ -21,6 +21,8 @@ In `BepInEx/config/com.stefanws0.spellbrigadelootbeams.cfg`, created on first la
 - `Health`, `Magnet`, `Artifact` (Colors): each kind's colour, as `#RRGGBB` or `#RRGGBBAA`
 - `Height`, `Width`: the beam's size in world units
 - `Opacity`: how solid the beam is
+- `CoreWidth`: width of the bright white centre line (0 = none)
+- `Seconds`, `Scale` (Burst): how long and how big the flare is when an item drops (0 seconds = no flare)
 - `FadeDistance`: how close you get before the beam starts fading (0 = never)
 - `PulseSpeed`, `PulseAmount`: the slow pulse (0 = steady)
 - `ScanInterval`: seconds between looking for new pickups

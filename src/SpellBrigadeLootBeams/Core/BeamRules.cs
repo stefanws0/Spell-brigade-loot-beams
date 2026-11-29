@@ -2,11 +2,17 @@ namespace SpellBrigadeLootBeams.Core;
 
 using System;
 
-/// <summary>How strongly a beam shows: fading near the player, a slow pulse, a short fade-in. Pure maths, no Unity.</summary>
+/// <summary>
+/// How strongly a beam shows: fading near the player, a slow pulse, and a spawn burst (a new beam starts big and
+/// bright and settles down to its normal look). Pure maths, no Unity.
+/// </summary>
 public static class BeamRules
 {
-    /// <summary>Seconds a new beam takes to fade in, so pickups that pop out of an enemy don't flash.</summary>
-    public const float FadeInSeconds = 0.35f;
+    /// <summary>Seconds a new beam takes to appear. Short: the burst is the attention-grabber, not a slow fade.</summary>
+    public const float FadeInSeconds = 0.08f;
+
+    /// <summary>How white the beam's inner core is (0 = the pickup's colour, 1 = white) once it has settled.</summary>
+    public const float CoreWhiteness = 0.55f;
 
     /// <summary>
     /// 1 when the player is at least <paramref name="fadeDistance"/> away, falling smoothly to 0 at
@@ -35,9 +41,38 @@ public static class BeamRules
     /// <summary>0 when the beam was just created, rising to 1 after <see cref="FadeInSeconds"/>.</summary>
     public static float FadeIn(float age) => SmoothStep(age / FadeInSeconds);
 
-    /// <summary>Final alpha for a beam: the configured opacity times the three factors above, kept in 0..1.</summary>
-    public static float Alpha(float opacity, float distance, float fadeDistance, float time, float pulseSpeed, float pulseAmount, float age) =>
-        Clamp01(Clamp01(opacity) * DistanceFade(distance, fadeDistance) * Pulse(time, pulseSpeed, pulseAmount) * FadeIn(age));
+    /// <summary>
+    /// The spawn burst: 1 the moment a beam appears, easing out to 0 after <paramref name="seconds"/>.
+    /// 0 or less switches the burst off.
+    /// </summary>
+    public static float Burst(float age, float seconds)
+    {
+        if (!(seconds > 0f) || float.IsNaN(age) || age >= seconds) return 0f;
+        if (age <= 0f) return 1f;
+        float left = 1f - age / seconds;
+        return left * left;
+    }
+
+    /// <summary>
+    /// Size multiplier during the burst: <paramref name="burstScale"/> at spawn, 1 once settled.
+    /// </summary>
+    public static float BurstScale(float burst, float burstScale) => 1f + (Math.Max(1f, burstScale) - 1f) * Clamp01(burst);
+
+    /// <summary>
+    /// Final alpha for a beam. During the burst the beam is fully solid and doesn't pulse; it then settles to the
+    /// configured opacity and pulse. Fades near the player as always.
+    /// </summary>
+    public static float Alpha(float opacity, float distance, float fadeDistance, float time, float pulseSpeed, float pulseAmount, float age,
+        float burst = 0f)
+    {
+        burst = Clamp01(burst);
+        float settled = Clamp01(opacity) * Pulse(time, pulseSpeed, pulseAmount);
+        float strength = settled + (1f - settled) * burst;
+        return Clamp01(strength * DistanceFade(distance, fadeDistance) * FadeIn(age));
+    }
+
+    /// <summary>How white the inner core is: almost white at spawn, settling to <see cref="CoreWhiteness"/>.</summary>
+    public static float CoreWhite(float burst) => CoreWhiteness + (0.9f - CoreWhiteness) * Clamp01(burst);
 
     private static float SmoothStep(float t)
     {

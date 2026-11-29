@@ -56,4 +56,46 @@ public class BeamRulesTests
     [Fact]
     public void Alpha_IsZeroOnTopOfTheItem() =>
         Assert.Equal(0f, BeamRules.Alpha(1f, 0f, 3f, 0f, 0f, 0f, 10f));
+
+    [Fact]
+    public void Burst_StartsFullAndSettles()
+    {
+        Assert.Equal(1f, BeamRules.Burst(0f, 1.5f));
+        Assert.Equal(0f, BeamRules.Burst(1.5f, 1.5f));
+        Assert.Equal(0f, BeamRules.Burst(10f, 1.5f));
+        float previous = 1f;
+        for (float a = 0f; a <= 1.5f; a += 0.05f)
+        {
+            float b = BeamRules.Burst(a, 1.5f);
+            Assert.InRange(b, 0f, previous + 1e-6f);
+            previous = b;
+        }
+    }
+
+    [Fact]
+    public void Burst_OffWhenSecondsIsZero() => Assert.Equal(0f, BeamRules.Burst(0f, 0f));
+
+    [Fact]
+    public void BurstScale_GoesFromBurstScaleToOne()
+    {
+        Assert.Equal(1.8f, BeamRules.BurstScale(1f, 1.8f), 4);
+        Assert.Equal(1f, BeamRules.BurstScale(0f, 1.8f));
+        Assert.Equal(1f, BeamRules.BurstScale(1f, 0.5f));
+    }
+
+    [Fact]
+    public void Alpha_IsFullySolidAtSpawnEvenWithLowOpacity() =>
+        Assert.Equal(1f, BeamRules.Alpha(0.4f, 50f, 3f, 0f, 0.6f, 0.3f, BeamRules.FadeInSeconds, burst: 1f), 4);
+
+    [Fact]
+    public void Alpha_SettlesBackToOpacity() =>
+        Assert.Equal(0.4f, BeamRules.Alpha(0.4f, 50f, 3f, 0f, 0f, 0f, 10f, burst: 0f), 4);
+
+    [Fact]
+    public void Alpha_StillFadesNearThePlayerDuringTheBurst() =>
+        Assert.Equal(0f, BeamRules.Alpha(1f, 0f, 3f, 0f, 0f, 0f, 0.5f, burst: 1f));
+
+    [Fact]
+    public void CoreWhite_IsWhiterAtSpawn() =>
+        Assert.True(BeamRules.CoreWhite(1f) > BeamRules.CoreWhite(0f));
 }
