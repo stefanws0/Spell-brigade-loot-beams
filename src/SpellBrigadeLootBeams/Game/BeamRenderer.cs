@@ -42,7 +42,7 @@ internal static class BeamRenderer
     public static void Render(List<TrackedPickup> tracked, float now)
     {
         int used = 0;
-        var cam = tracked.Count > 0 ? Camera.main : null;
+        var cam = tracked.Count > 0 && !KitHidden(now) ? Camera.main : null;
         if (cam != null && EnsureReady())
         {
             var camPos = cam.transform.position;
@@ -124,6 +124,40 @@ internal static class BeamRenderer
             if (!beam.Active) continue;
             beam.Active = false;
             if (beam.Root != null) beam.Root.SetActive(false);
+        }
+    }
+
+    private static System.Reflection.PropertyInfo? _kitFlag;
+    private static bool _kitLooked;
+
+    /// <summary>
+    /// The Test Kit (0.3.12+) can ask for no beams during a self-test close-up (SelfTestApi.LootBeamsHidden), so beams
+    /// don't hide what another mod is capturing. Read by reflection; without the kit it is always false.
+    /// </summary>
+    private static bool KitHidden(float now)
+    {
+        if (!_kitLooked)
+        {
+            _kitLooked = true;
+            try
+            {
+                _kitFlag = Type.GetType("SpellBrigadeTestKit.SelfTestApi, SpellBrigadeTestKit")?.GetProperty("LootBeamsHidden");
+            }
+            catch
+            {
+                _kitFlag = null;
+            }
+        }
+
+        if (_kitFlag == null) return false;
+        try
+        {
+            return _kitFlag.GetValue(null) is true;
+        }
+        catch
+        {
+            _kitFlag = null;
+            return false;
         }
     }
 

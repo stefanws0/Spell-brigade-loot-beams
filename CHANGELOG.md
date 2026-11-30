@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2
+
+- Self-test support: beams hide while the Test Kit (0.3.12+) asks for it during a close-up capture. No effect in normal play.
+
 ## 0.3.1
 
 - Beams on other mods' items (Trinkets) are slimmer, shorter and a bit dimmer, and clear away within 6 units of your wizard, so seven trinkets at once don't hide the fight (Pickups.OtherModsSize / OtherModsOpacity / OtherModsFadeDistance).
