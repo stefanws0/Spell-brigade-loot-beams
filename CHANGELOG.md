@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+- Beams on items other mods drop, in their own colour (Trinkets uses this). Other mods call `LootBeamsApi.Show` through reflection; turn off with Pickups.OtherMods.
+
 ## 0.2.0
 
 - Brighter beams: wider, taller and fully solid by default, with a near-white core down the middle.

@@ -58,8 +58,10 @@ internal static class BeamRenderer
                 var t = tracked[i];
                 try
                 {
-                    if (t.Target == null || !t.Target.gameObject.activeInHierarchy) continue;
-                    var pos = t.Target.position;
+                    Vector3 pos;
+                    if (t.Position.HasValue) pos = t.Position.Value;
+                    else if (t.Target == null || !t.Target.gameObject.activeInHierarchy) continue;
+                    else pos = t.Target.position;
 
                     float distance = float.PositiveInfinity;
                     if (player.HasValue)
@@ -69,7 +71,7 @@ internal static class BeamRenderer
                         distance = d.magnitude;
                     }
 
-                    var color = ColorOf(t.Kind);
+                    var color = t.Color ?? ColorOf(t.Kind);
                     float age = now - t.Since;
                     float burst = BeamRules.Burst(age, burstSeconds);
                     // Offset each beam's pulse by its position so a pile of potions doesn't blink in step.

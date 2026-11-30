@@ -9,6 +9,7 @@ internal static class ModConfig
     public static ConfigEntry<bool> ShowHealth = null!;
     public static ConfigEntry<bool> ShowMagnet = null!;
     public static ConfigEntry<bool> ShowArtifact = null!;
+    public static ConfigEntry<bool> ShowModded = null!;
     public static ConfigEntry<string> HealthColor = null!;
     public static ConfigEntry<string> MagnetColor = null!;
     public static ConfigEntry<string> ArtifactColor = null!;
@@ -33,6 +34,7 @@ internal static class ModConfig
         ShowHealth = cfg.Bind("Pickups", "Health", true, "Beam above Health Potions.");
         ShowMagnet = cfg.Bind("Pickups", "Magnet", true, "Beam above Magnets.");
         ShowArtifact = cfg.Bind("Pickups", "Artifact", true, "Beam above Artifacts.");
+        ShowModded = cfg.Bind("Pickups", "OtherMods", true, "Beam above items other mods drop (like Trinkets), in their own colour.");
 
         HealthColor = cfg.Bind("Colors", "Health", "#FF3B4E", "Beam colour for Health Potions, as #RRGGBB or #RRGGBBAA.");
         MagnetColor = cfg.Bind("Colors", "Magnet", "#3FA9FF", "Beam colour for Magnets, as #RRGGBB or #RRGGBBAA.");
