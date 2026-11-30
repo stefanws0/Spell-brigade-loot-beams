@@ -10,6 +10,9 @@ internal static class ModConfig
     public static ConfigEntry<bool> ShowMagnet = null!;
     public static ConfigEntry<bool> ShowArtifact = null!;
     public static ConfigEntry<bool> ShowModded = null!;
+    public static ConfigEntry<float> ModdedSize = null!;
+    public static ConfigEntry<float> ModdedOpacity = null!;
+    public static ConfigEntry<float> ModdedFadeDistance = null!;
     public static ConfigEntry<string> HealthColor = null!;
     public static ConfigEntry<string> MagnetColor = null!;
     public static ConfigEntry<string> ArtifactColor = null!;
@@ -35,6 +38,9 @@ internal static class ModConfig
         ShowMagnet = cfg.Bind("Pickups", "Magnet", true, "Beam above Magnets.");
         ShowArtifact = cfg.Bind("Pickups", "Artifact", true, "Beam above Artifacts.");
         ShowModded = cfg.Bind("Pickups", "OtherMods", true, "Beam above items other mods drop (like Trinkets), in their own colour.");
+        ModdedSize = cfg.Bind("Pickups", "OtherModsSize", 0.55f, "Width and height of those beams compared to the potion's beam (they can come several at once).");
+        ModdedOpacity = cfg.Bind("Pickups", "OtherModsOpacity", 0.75f, "Brightness of those beams compared to the potion's beam.");
+        ModdedFadeDistance = cfg.Bind("Pickups", "OtherModsFadeDistance", 6f, "Those beams fade out within this many units of your wizard (they did their job by then).");
 
         HealthColor = cfg.Bind("Colors", "Health", "#FF3B4E", "Beam colour for Health Potions, as #RRGGBB or #RRGGBBAA.");
         MagnetColor = cfg.Bind("Colors", "Magnet", "#3FA9FF", "Beam colour for Magnets, as #RRGGBB or #RRGGBBAA.");

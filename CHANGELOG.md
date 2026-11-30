@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Beams on other mods' items (Trinkets) are slimmer, shorter and a bit dimmer, and clear away within 6 units of your wizard, so seven trinkets at once don't hide the fight (Pickups.OtherModsSize / OtherModsOpacity / OtherModsFadeDistance).
+
 ## 0.3.0
 
 - Beams on items other mods drop, in their own colour (Trinkets uses this). Other mods call `LootBeamsApi.Show` through reflection; turn off with Pickups.OtherMods.

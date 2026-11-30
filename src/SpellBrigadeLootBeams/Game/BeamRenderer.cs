@@ -63,6 +63,12 @@ internal static class BeamRenderer
                     else if (t.Target == null || !t.Target.gameObject.activeInHierarchy) continue;
                     else pos = t.Target.position;
 
+                    // other mods' items (Trinkets) can come seven at once: slimmer, shorter beams that clear away
+                    // sooner as you walk up, so a pile of them doesn't wall off the screen
+                    bool modded = t.Kind == PickupKind.Modded;
+                    float k = modded ? ModConfig.ModdedSize.Value : 1f;
+                    float itemFade = modded ? Mathf.Max(fade, ModConfig.ModdedFadeDistance.Value) : fade;
+
                     float distance = float.PositiveInfinity;
                     if (player.HasValue)
                     {
@@ -76,14 +82,14 @@ internal static class BeamRenderer
                     float burst = BeamRules.Burst(age, burstSeconds);
                     // Offset each beam's pulse by its position so a pile of potions doesn't blink in step.
                     float phase = (pos.x * 0.37f + pos.z * 0.61f) % 10f;
-                    color.a *= BeamRules.Alpha(opacity, distance, fade, now + phase, pulseSpeed, pulseAmount, age, burst);
+                    color.a *= BeamRules.Alpha(opacity * (modded ? ModConfig.ModdedOpacity.Value : 1f), distance, itemFade, now + phase, pulseSpeed, pulseAmount, age, burst);
                     if (color.a <= 0.003f) continue;
 
                     var beam = BeamAt(used++);
                     var tr = beam.Root.transform;
                     tr.position = pos;
                     float grow = BeamRules.BurstScale(burst, burstScale);
-                    tr.localScale = new Vector3(width * grow, height * grow / SpriteHeight, 1f);
+                    tr.localScale = new Vector3(width * k * grow, height * k * grow / SpriteHeight, 1f);
                     // Stand upright and turn only around the vertical axis to face the camera.
                     var toCam = camPos - pos;
                     toCam.y = 0f;
