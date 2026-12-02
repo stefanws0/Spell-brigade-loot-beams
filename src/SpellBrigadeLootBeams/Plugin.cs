@@ -10,7 +10,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "com.stefanws0.spellbrigadelootbeams";
     public const string Name = "SpellBrigadeLootBeams";
-    public const string Version = "0.3.4";
+    public const string Version = "0.3.5";
 
     public override void Load()
     {

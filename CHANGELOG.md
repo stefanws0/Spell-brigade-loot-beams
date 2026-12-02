@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.5
+
+- Finds your wizard through the game's own player list instead of searching the whole level.
+
 ## 0.3.4
 
 - Store page only: the description now covers beams on other mods' items (Trinkets) and their settings. Nothing changed in the mod itself.

@@ -1,6 +1,6 @@
 {
   "name": "Loot_Beams",
-  "version_number": "0.3.4",
+  "version_number": "0.3.5",
   "website_url": "https://github.com/stefanws0/Spell-brigade-loot-beams",
   "description": "A coloured beam of light above every Health Potion, Magnet and Artifact on the ground, so you never miss one. Trinkets get beams too.",
   "dependencies": [

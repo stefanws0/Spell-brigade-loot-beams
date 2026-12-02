@@ -128,6 +128,27 @@ internal static class PickupWatcher
     private static GameplayPlayerIdentity? LocalIdentity()
     {
         ModLog.StepOnce("identity", "PickupWatcher: first GameplayPlayerIdentity lookup");
+        // The game's own list of wizards first: reading it costs nothing, while a search walks every loaded object.
+        try
+        {
+            var mgr = GameplayPlayerManager.Instance;
+            var listed = mgr != null ? mgr.Identities : null;
+            if (listed != null)
+            {
+                for (int i = 0; i < listed.Count; i++)
+                {
+                    var identity = listed[i];
+                    if (identity != null && identity.IsOwner) return identity;
+                }
+
+                return null;
+            }
+        }
+        catch
+        {
+            // fall through to the search
+        }
+
         var found = UObject.FindObjectsOfType(Il2CppType.Of<GameplayPlayerIdentity>());
         if (found == null) return null;
         foreach (var obj in found)
