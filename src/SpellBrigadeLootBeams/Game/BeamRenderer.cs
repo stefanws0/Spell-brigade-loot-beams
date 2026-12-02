@@ -62,6 +62,7 @@ internal static class BeamRenderer
                     if (t.Position.HasValue) pos = t.Position.Value;
                     else if (t.Target == null || !t.Target.gameObject.activeInHierarchy) continue;
                     else pos = t.Target.position;
+                    if (BeamRules.IsLifted(pos.y, t.GroundY)) continue; // carried (Collector bird): the beam would hide the carrier
 
                     // other mods' items (Trinkets) can come seven at once: slimmer, shorter beams that clear away
                     // sooner as you walk up, so a pile of them doesn't wall off the screen

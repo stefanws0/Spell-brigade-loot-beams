@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.3
+
+- A pickup carried off the ground (Arcane Row's Collector bird fetching a potion) has no beam while it's in the air, so the bird stays visible; the beam comes back if it's set down.
+
 ## 0.3.2
 
 - Self-test support: beams hide while the Test Kit (0.3.12+) asks for it during a close-up capture. No effect in normal play.

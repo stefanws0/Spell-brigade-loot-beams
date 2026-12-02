@@ -98,4 +98,13 @@ public class BeamRulesTests
     [Fact]
     public void CoreWhite_IsWhiterAtSpawn() =>
         Assert.True(BeamRules.CoreWhite(1f) > BeamRules.CoreWhite(0f));
+
+    [Fact]
+    public void Lifted_OnlyWellAboveWhereItLay()
+    {
+        Assert.False(BeamRules.IsLifted(1.2f, 1f));
+        Assert.True(BeamRules.IsLifted(2.5f, 1f));
+        Assert.False(BeamRules.IsLifted(float.NaN, 1f));
+        Assert.False(BeamRules.IsLifted(5f, float.NaN));
+    }
 }

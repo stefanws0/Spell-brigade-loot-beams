@@ -16,6 +16,9 @@ internal sealed class TrackedPickup
     /// <summary>When the mod first saw this pickup (unscaled time), for the fade-in.</summary>
     public float Since;
 
+    /// <summary>The height it lay at when first seen: a pickup carried well above it (Arcane Row's Collector bird) has no beam.</summary>
+    public float GroundY = float.NaN;
+
     /// <summary>Items from other mods (see <see cref="LootBeamsApi"/>): their own spot and colour, no Transform.</summary>
     public Vector3? Position;
     public Color? Color;
@@ -160,7 +163,7 @@ internal static class PickupWatcher
             var ptr = target.Pointer;
             Seen.Add(ptr);
             if (ByPtr.ContainsKey(ptr)) continue;
-            ByPtr[ptr] = new TrackedPickup { Target = target, Kind = kind, Since = now };
+            ByPtr[ptr] = new TrackedPickup { Target = target, Kind = kind, Since = now, GroundY = target.position.y };
             if (ModConfig.LogPickups.Value)
             {
                 var p = target.position;

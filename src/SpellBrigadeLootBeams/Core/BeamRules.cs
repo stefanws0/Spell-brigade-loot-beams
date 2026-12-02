@@ -8,6 +8,12 @@ using System;
 /// </summary>
 public static class BeamRules
 {
+    /// <summary>A pickup this far above where it lay is being carried (Arcane Row's Collector bird); it shows no beam then.</summary>
+    public const float LiftedHeight = 0.6f;
+
+    /// <summary>True while the pickup is held up off the ground; it gets its beam back once it is set down again.</summary>
+    public static bool IsLifted(float y, float groundY) => float.IsFinite(y) && float.IsFinite(groundY) && y - groundY > LiftedHeight;
+
     /// <summary>Seconds a new beam takes to appear. Short: the burst is the attention-grabber, not a slow fade.</summary>
     public const float FadeInSeconds = 0.08f;
 
