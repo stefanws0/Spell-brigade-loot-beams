@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.4
+
+- Store page only: the description now covers beams on other mods' items (Trinkets) and their settings. Nothing changed in the mod itself.
+
 ## 0.3.3
 
 - A pickup carried off the ground (Arcane Row's Collector bird fetching a potion) has no beam while it's in the air, so the bird stays visible; the beam comes back if it's set down.

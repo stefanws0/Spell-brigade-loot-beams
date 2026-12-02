@@ -12,12 +12,18 @@ Each kind has its own colour:
 When an item drops, its beam flares up big and bright for a moment so you notice it, then settles down. The beam fades away as you walk up to the item, so it never hides what you're grabbing. It's purely visual and only
 on your own screen: other players see beams only if they have the mod too.
 
+Items from other mods can get a beam too. The Trinkets mod uses this: every trinket on the ground gets a slimmer beam in
+its own colour, which clears away when you get close. A potion the Collector bird (Arcane Row) carries has no beam
+while it's in the air.
+
 ## Settings
 
 In `BepInEx/config/com.stefanws0.spellbrigadelootbeams.cfg`, created on first launch:
 
 - `Enabled`: the mod on or off
 - `Health`, `Magnet`, `Artifact` (Pickups): which kinds get a beam
+- `OtherMods`, `OtherModsSize`, `OtherModsOpacity`, `OtherModsFadeDistance` (Pickups): beams on other mods' items, and
+  how big, how bright and how far away they fade
 - `Health`, `Magnet`, `Artifact` (Colors): each kind's colour, as `#RRGGBB` or `#RRGGBBAA`
 - `Height`, `Width`: the beam's size in world units
 - `Opacity`: how solid the beam is
